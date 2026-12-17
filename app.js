@@ -10,6 +10,7 @@ const ICONS={
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   minus:'<path d="M5 12h14"/>',
   redo:'<path d="M20 12a8 8 0 11-2.4-5.7"/><path d="M20 4v5h-5"/>',
   dice:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="9" r=".6" fill="currentColor"/><circle cx="9" cy="15" r=".6" fill="currentColor"/>',
@@ -70,7 +71,7 @@ es:{
   shareHint:'Tus preguntas viven en este navegador. Con “Control con cel” no hace falta: el cel le manda tu tablero a la pantalla.',
   confRandom:'¿Reemplazar todas las categorías con unas al azar del banco?',tRandom:'Tablero nuevo listo',
   confBlank:'¿Borrar todas las preguntas del tablero?',confClear:'¿Vaciar esta categoría?',emptyCat:'La categoría está vacía',
-  updMine:'Actualizada en Mis categorías',savedMine:'Guardada en Mis categorías',placed:(n,c)=>`“${n}” quedó en la columna ${c}`,
+  updMine:'Actualizada en Mis categorías',savedMine:'Guardada en Mis categorías',privBtn:'Privadas',privTitle:'Categorías privadas',privPass:'Contraseña',privOpen:'Abrir',privBad:'Contraseña incorrecta',privOk:'Listo, quedó en Mis categorías',placed:(n,c)=>`“${n}” quedó en la columna ${c}`,
   confReset:'Esto borra tus preguntas, equipos y ajustes de este navegador (tu banco se conserva). ¿Continuar?',
   fileOk:'Archivo cargado',fileBad:'Ese archivo no es válido',linkOk:'Link copiado. Ábrelo en otra pantalla para cargar este tablero.',copyLink:'Copia este link:',
   confShared:t=>`¿Cargar el tablero compartido “${t}”? Reemplaza el tablero guardado en este navegador.`,sharedOk:'Tablero cargado',sharedBad:'El link del tablero no es válido',
@@ -136,7 +137,7 @@ en:{
   shareHint:'Your questions live in this browser. With “Phone remote” you don’t need this: your phone sends the board to the screen.',
   confRandom:'Replace every category with random ones from the bank?',tRandom:'New board ready',
   confBlank:'Delete every question on the board?',confClear:'Clear this category?',emptyCat:'This category is empty',
-  updMine:'Updated in My categories',savedMine:'Saved to My categories',placed:(n,c)=>`“${n}” is now in column ${c}`,
+  updMine:'Updated in My categories',savedMine:'Saved to My categories',privBtn:'Private',privTitle:'Private categories',privPass:'Password',privOpen:'Open',privBad:'Wrong password',privOk:'Done, added to My categories',placed:(n,c)=>`“${n}” is now in column ${c}`,
   confReset:'This erases your questions, teams and settings in this browser (your bank is kept). Continue?',
   fileOk:'File loaded',fileBad:'That file isn’t valid',linkOk:'Link copied. Open it on another screen to load this board.',copyLink:'Copy this link:',
   confShared:t=>`Load the shared board “${t}”? It replaces the board saved in this browser.`,sharedOk:'Board loaded',sharedBad:'That board link isn’t valid',
@@ -602,6 +603,7 @@ function tplBanco(){
     <label class="lb" for="bankTarget">${t('placeIn')}</label>
     <select id="bankTarget">${cfg.categories.map((c,i)=>`<option value="${i}" ${i===bankTarget?'selected':''}>${t('column')} ${i+1}${c.name?' · '+esc(c.name):''}</option>`).join('')}</select>
     <span class="grow"></span>
+    <button class="btn sm" id="btnPriv">${ic('lock')} ${t('privBtn')}</button>
     <button class="btn sm gold" id="btnNewCat">${ic('plus')} ${t('newCat')}</button>
   </div>
   <p class="hint" style="margin:-4px 0 6px">${t('bankHint')}</p>
@@ -698,6 +700,30 @@ function openBankEditor(keyv){
     </div>`,'card-sheet ed-sheet');
   sh.style.setProperty('--cc',k==='b'?catColor(+i):'#ffc21a');
 }
+function openPriv(){
+  modalCtx={type:'priv'};
+  const sh=openModal(`
+    <div class="sh-top"><span class="cchip">${t('privTitle')}</span><span class="sp"></span></div>
+    <div class="fld" style="margin-top:14px"><label class="lb" for="privPw">${t('privPass')}</label><input type="password" id="privPw" autocomplete="off"></div>
+    <div class="actions" style="margin-top:18px">
+      <button class="btn dark" id="privGo">${ic('check')} ${t('privOpen')}</button>
+      <button class="btn" id="privCancel">${t('cancel')}</button>
+    </div>`,'card-sheet ed-sheet');
+  sh.style.setProperty('--cc','#ffc21a');
+  setTimeout(()=>{const f=$('#privPw');f&&f.focus()},60);
+}
+async function privGo(){
+  const f=$('#privPw');const pw=f?f.value:'';if(!pw||busy)return;
+  try{
+    const r=await fetch('privado/familia.enc',{cache:'no-store'});if(!r.ok)throw 0;
+    const e=await r.json();const u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(e.s),iterations:e.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(e.i)},key,u(e.c))));
+    d.forEach(c=>{const cat={name:String(c.name||''),clues:c.clues.map(q=>({q:String(q.q||''),a:String(q.a||'')}))};const ex=myBank.findIndex(x=>x.name===cat.name);if(ex>=0)myBank[ex]=cat;else myBank.unshift(cat)});
+    store.set(LS_BANK,myBank);closeModal(true);renderSetup();toast(t('privOk'));
+  }catch(err){toast(t('privBad'));if(f){f.value='';f.focus()}}
+}
 function bankEditorClick(b){
   const x=modalCtx;
   if(b.id==='edAdd'){$('#edRows').insertAdjacentHTML('beforeend',edRow({q:'',a:''}));const last=$('#edRows').lastElementChild.querySelector('textarea');last&&last.focus();return}
@@ -753,6 +779,7 @@ $('#setup').addEventListener('click',e=>{
   if(b.dataset.gdup){const o=boards.find(x=>x.id===b.dataset.gdup);if(!o||!o.cfg)return;if(o.id===cfg.bid)syncBoard();const name=t('gCopy',o.name).slice(0,40);const c=clone(o.cfg);c.title=name;boards.unshift({id:newId(),name,updated:Date.now(),cfg:c});saveBoards();renderSetup();toast(t('gSaved',name));return}
   if(b.dataset.gdel){const o=boards.find(x=>x.id===b.dataset.gdel);if(!o||!confirm(t('gDel',o.name)))return;boards=boards.filter(x=>x!==o);saveBoards();if(cfg.bid===o.id){delete cfg.bid;store.set(LS_CFG,cfg)}renderSetup();toast(t('gDeleted'));return}
   if(b.id==='btnNewCat'){openBankEditor(null);return}
+  if(b.id==='btnPriv'){openPriv();return}
   if(b.dataset.tcolor!==undefined){const i=+b.dataset.tcolor;cfg.teams[i].color=b.dataset.col;saveCfg();const row=b.closest('.tm');row.style.setProperty('--tc',b.dataset.col);row.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));return}
   if(b.id==='btnExport'){const blob=new Blob([JSON.stringify({...cfg,myBank,bankEdits:edits,boards},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(cfg.title||'trivia').replace(/[^\w\-áéíóúñ ]/gi,'').trim().replace(/\s+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
   if(b.id==='btnImport'){$('#importFile').click();return}
@@ -1171,6 +1198,7 @@ $('#modal').addEventListener('click',e=>{
   const b=e.target.closest('button')||e.target.closest('[data-pslot]'); if(!b||busy) return;
   const x=modalCtx; if(!x) return;
   if(x.type==='edit'){bankEditorClick(b);return}
+  if(x.type==='priv'){if(b.id==='privGo')privGo();else if(b.id==='privCancel')closeModal();return}
   if(x.type==='mix'){mixClick(b);return}
   if(x.type==='pick'){pickerClick(b);return}
   if(x.type==='clue'){
@@ -1198,7 +1226,9 @@ $('#modal').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if($('#modal').hidden||!modalCtx||busy) return;
   const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if(modalCtx.type==='priv'&&e.key==='Enter'){e.preventDefault();privGo();return}
   if(e.key==='Escape'){
+    if(modalCtx.type==='priv'){closeModal();return}
     if(modalCtx.type==='clue'){e.preventDefault();closeClue()}
     else if(modalCtx.type==='info'||modalCtx.type==='edit'||modalCtx.type==='mix'){if(modalCtx.type==='pick')PK=null;closeModal()}else if(modalCtx.type==='pick'){PK=null;closeModal()}
   }

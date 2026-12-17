@@ -268,6 +268,7 @@ function remoteBody(s){
     return `<section class="rm-card paper" style="--cc:${catColor(m.c)}">
       <div class="sh-top"><span class="cchip">${esc(cat.name)}</span><span class="sp"></span><span class="sval">${m.dd?`<span class="dd">${t('wagerTag')}</span>`:''}${fmt(m.value)}</span></div>
       ${timerHtml}
+      ${typeof imgTag==='function'?imgTag(q,'rm-img'):''}
       <p class="rm-q">${esc(q.q)}</p>
       <div class="rm-ans"><small>${t('answer')} · ${t('rmOnly')}</small><div>${esc(q.a||t('noAns'))}</div></div>
     </section>

@@ -47,7 +47,7 @@ es:{
   gBackup:'Descargar respaldo de todo',
   cont:'Continuar',newGame:'Nuevo juego',play:'Jugar',
   loadBank:'Cargar del banco…',grpMix:'Mezclas',mixRand:'🎲 Revoltijo al azar',mixPick:'🔀 Mezclar categorías…',mixTitle:'Mezclar categorías',mixHint:'Escoge 2 o más categorías del banco. Se toma una pregunta de cada nivel, repartidas entre las que escojas, y el juego le pone nombre a la mezcla (lo puedes cambiar).',mixGo:'Mezclar',mixFew:'Escoge al menos 2 categorías',grpBank:'Banco de preguntas',grpMine:'Mis categorías',noName:'(sin nombre)',
-  catName:'Nombre de la categoría',saveMine:'Guardar en Mis categorías',clearCat:'Vaciar categoría',
+  catName:'Nombre de la categoría',saveMine:'Guardar en Mis categorías',rmImg:'Quitar imagen',clearCat:'Vaciar categoría',
   qPh:'Escribe la pregunta',aPh:'Respuesta',aL:'R',
   cats:'Categorías',random:'Aleatorio del banco',reroll:'Otras preguntas',clearAll:'Vaciar todo',
   edHint:'Escribe tus preguntas o carga categorías del banco (cada vez salen preguntas distintas). Las casillas vacías no aparecen en el tablero.',
@@ -113,7 +113,7 @@ en:{
   gBackup:'Download backup of everything',
   cont:'Continue',newGame:'New game',play:'Play',
   loadBank:'Load from bank…',grpMix:'Mixes',mixRand:'🎲 Random mix',mixPick:'🔀 Mix categories…',mixTitle:'Mix categories',mixHint:'Pick 2 or more bank categories. One question per level is drawn, spread across your picks, and the game names the mix (you can rename it).',mixGo:'Mix',mixFew:'Pick at least 2 categories',grpBank:'Question bank',grpMine:'My categories',noName:'(untitled)',
-  catName:'Category name',saveMine:'Save to My categories',clearCat:'Clear category',
+  catName:'Category name',saveMine:'Save to My categories',rmImg:'Remove image',clearCat:'Clear category',
   qPh:'Type the question',aPh:'Answer',aL:'A',
   cats:'Categories',random:'Random from bank',reroll:'Other questions',clearAll:'Clear all',
   edHint:'Write your own questions or load categories from the bank (you get different questions each time). Empty tiles don’t show up on the board.',
@@ -196,12 +196,15 @@ function t(k,...a){const v=L()[k];return typeof v==='function'?v(...a):v}
 const fmt=n=>Number(n).toLocaleString(L().locale);
 
 /* ---------- banco (base de datos + ediciones + propias) ---------- */
-const RAW={es:BANK_DATA.es.map(c=>({name:c.name,clues:c.clues.map(([q,a])=>({q,a}))})),en:BANK_DATA.en.map(c=>({name:c.name,clues:c.clues.map(([q,a])=>({q,a}))}))};
+const RAW={es:BANK_DATA.es.map(c=>({name:c.name,clues:c.clues.map(([q,a,img])=>img?{q,a,img}:{q,a})})),en:BANK_DATA.en.map(c=>({name:c.name,clues:c.clues.map(([q,a,img])=>img?{q,a,img}:{q,a})}))};
 const FINALS={es:FINAL_DATA.es.map(([category,q,a])=>({category,q,a})),en:FINAL_DATA.en.map(([category,q,a])=>({category,q,a}))};
 let edits=store.get(LS_EDITS)||{es:{},en:{}}; edits.es=edits.es||{}; edits.en=edits.en||{};
 let myBank=store.get(LS_BANK)||[];
 function bankList(lang){lang=lang||cfg.lang;return RAW[lang].map((c,i)=>edits[lang][i]?{...edits[lang][i],idx:i,edited:true}:{...c,idx:i})}
 const fbank=()=>FINALS[cfg.lang]||FINALS.es;
+/* copia una pregunta (con imagen si trae) */
+const cq=c=>c?(c.img?{q:c.q||'',a:c.a||'',img:String(c.img)}:{q:c.q||'',a:c.a||''}):{q:'',a:''};
+const imgTag=(q,cls)=>q&&q.img?`<img class="${cls}" src="${esc(q.img)}" alt="">`:'';
 function blankCat(){return {name:'',clues:Array.from({length:5},()=>({q:'',a:''}))}}
 /* toma una pregunta al azar por nivel */
 function pickCat(src,meta){
@@ -210,7 +213,7 @@ function pickCat(src,meta){
     const pool=[];for(let i=0;i<n;i++)if(Math.floor(i*5/n)===k)pool.push(i);
     picks.push(pool.length?pool[Math.floor(Math.random()*pool.length)]:-1);
   }
-  const cat={name:src.name,clues:picks.map(i=>i>=0?{q:src.clues[i].q||'',a:src.clues[i].a||''}:{q:'',a:''})};
+  const cat={name:src.name,clues:picks.map(i=>i>=0?cq(src.clues[i]):{q:'',a:''})};
   if(meta) cat.src={...meta,picks};
   return cat;
 }
@@ -245,7 +248,7 @@ function pickMix(lang,idxs,nk){
     picks.push(got||[-1,-1]);
   }
   nk=nk||mixNameKey(idxs);
-  return {name:mixName(lang,nk),clues:picks.map(([ci,qi])=>ci>=0?{q:list[ci].clues[qi].q||'',a:list[ci].clues[qi].a||''}:{q:'',a:''}),src:{lang,mix:idxs.slice(),picks,nk}};
+  return {name:mixName(lang,nk),clues:picks.map(([ci,qi])=>ci>=0?cq(list[ci].clues[qi]):{q:'',a:''}),src:{lang,mix:idxs.slice(),picks,nk}};
 }
 function randomMix(lang){const n=RAW[lang].length;const idxs=shuffle([...Array(n).keys()]).slice(0,3);return pickMix(lang,idxs)}
 let mixTarget=0;
@@ -363,7 +366,7 @@ function pickMixKeys(lang,keys,nk){
       if(pool.length)got=[key,pool[Math.floor(Math.random()*pool.length)]];}
     picks.push(got||['',-1]);}
   nk=nk||mixNameKeyK(keys);
-  const clues=picks.map(([key,qi])=>{const s=key&&srcOfKey(key,lang);return s&&qi>=0?{q:s.clues[qi].q||'',a:s.clues[qi].a||''}:{q:'',a:''}});
+  const clues=picks.map(([key,qi])=>{const s=key&&srcOfKey(key,lang);return s&&qi>=0?cq(s.clues[qi]):{q:'',a:''}});
   const allB=keys.every(k=>k.startsWith('b:'))&&keys.every(k=>!bankList(lang)[+k.split(':')[1]].edited);
   const src=allB?{lang,mix:keys.map(k=>+k.split(':')[1]),picks:picks.map(([key,qi])=>key?[+key.split(':')[1],qi]:[-1,-1]),nk}:{lang,mixk:keys.slice(),picks:picks.map(([key,qi])=>[key,qi]),nk};
   return {name:mixName(lang,nk),clues,src};
@@ -402,7 +405,7 @@ function normalize(c){
   if(!Array.isArray(c.teams)||c.teams.length<1) c.teams=d.teams;
   c.teams=c.teams.slice(0,6).map((tm,i)=>({name:String(tm.name||STR[lang].team(i+1)),color:/^#[0-9a-f]{3,8}$/i.test(tm.color||'')?tm.color:PALETTE[i%PALETTE.length]}));
   if(!Array.isArray(c.categories)||!c.categories.length) c.categories=d.categories;
-  c.categories=c.categories.slice(0,6).map(k=>{const o={name:String(k.name||''),clues:Array.from({length:5},(_,i)=>({q:String(k.clues?.[i]?.q||''),a:String(k.clues?.[i]?.a||'')}))};if(k.src&&Array.isArray(k.src.mixk)&&Array.isArray(k.src.picks))o.src={lang:k.src.lang,mixk:k.src.mixk.map(String),picks:k.src.picks.map(p=>[String(p[0]),+p[1]]),nk:Array.isArray(k.src.nk)?[String(k.src.nk[0]),+k.src.nk[1]]:['mix',0]};else if(k.src&&Array.isArray(k.src.mix)&&Array.isArray(k.src.picks))o.src={lang:k.src.lang,mix:k.src.mix.map(Number),picks:k.src.picks.map(p=>[+p[0],+p[1]]),nk:Array.isArray(k.src.nk)?[String(k.src.nk[0]),+k.src.nk[1]]:['mix',0]};else if(k.src&&Array.isArray(k.src.picks))o.src={lang:k.src.lang,i:+k.src.i,picks:k.src.picks.map(Number)};return o});
+  c.categories=c.categories.slice(0,6).map(k=>{const o={name:String(k.name||''),clues:Array.from({length:5},(_,i)=>{const x=k.clues?.[i],o={q:String(x?.q||''),a:String(x?.a||'')};if(x&&typeof x.img==='string'&&x.img)o.img=x.img;return o})};if(k.src&&Array.isArray(k.src.mixk)&&Array.isArray(k.src.picks))o.src={lang:k.src.lang,mixk:k.src.mixk.map(String),picks:k.src.picks.map(p=>[String(p[0]),+p[1]]),nk:Array.isArray(k.src.nk)?[String(k.src.nk[0]),+k.src.nk[1]]:['mix',0]};else if(k.src&&Array.isArray(k.src.mix)&&Array.isArray(k.src.picks))o.src={lang:k.src.lang,mix:k.src.mix.map(Number),picks:k.src.picks.map(p=>[+p[0],+p[1]]),nk:Array.isArray(k.src.nk)?[String(k.src.nk[0]),+k.src.nk[1]]:['mix',0]};else if(k.src&&Array.isArray(k.src.picks))o.src={lang:k.src.lang,i:+k.src.i,picks:k.src.picks.map(Number)};return o});
   c.final=Object.assign({category:'',q:'',a:''},c.final||{});
   ['step','timer','finalTimer','dd'].forEach(k=>{c[k]=Number(c[k])||0});if(!c.step)c.step=100;
   return c;
@@ -551,6 +554,7 @@ function tplPreguntas(){
         <div class="row">
           <div class="v">${(ri+1)*cfg.step}</div>
           <div class="f">
+            ${q.img?`<div class="qimg-ed">${imgTag(q,'qimg-th')}<button class="btn sm" data-rmimg="${ci}:${ri}">${ic('x')} ${t('rmImg')}</button></div>`:''}
             <textarea data-c="${ci}" data-r="${ri}" data-f="q" rows="2" placeholder="${t('qPh')}">${esc(q.q)}</textarea>
             <div class="a"><span>${t('aL')}</span><input type="text" data-c="${ci}" data-r="${ri}" data-f="a" placeholder="${t('aPh')}" value="${esc(q.a)}"></div>
           </div>
@@ -672,7 +676,7 @@ function tplAjustes(){
 }
 
 /* ---------- editor de categorías del banco ---------- */
-function edRow(c){return `<div class="ed-row"><textarea rows="2" class="ed-q" placeholder="${t('qPh')}">${esc(c.q)}</textarea><input type="text" class="ed-a" placeholder="${t('aPh')}" value="${esc(c.a)}"><button class="btn sm icon red ed-del" aria-label="${t('del')}">${ic('x')}</button></div>`}
+function edRow(c){return `<div class="ed-row"${c.img?` data-img="${esc(c.img)}"`:''}><textarea rows="2" class="ed-q" placeholder="${t('qPh')}">${esc(c.q)}</textarea><input type="text" class="ed-a" placeholder="${t('aPh')}" value="${esc(c.a)}"><button class="btn sm icon red ed-del" aria-label="${t('del')}">${ic('x')}</button></div>`}
 function openBankEditor(keyv){
   const [k,i]=keyv?keyv.split(':'):['new','-1'];
   let src;
@@ -703,7 +707,7 @@ function bankEditorClick(b){
   if(b.id==='edDelete'){if(!confirm(t('confDelCat')))return;myBank.splice(x.i,1);store.set(LS_BANK,myBank);closeModal(true);renderSetup();return}
   if(b.id==='edSave'){
     const name=$('#edName').value.trim();
-    const clues=[...document.querySelectorAll('.ed-row')].map(r=>({q:r.querySelector('.ed-q').value.trim(),a:r.querySelector('.ed-a').value.trim()})).filter(c=>c.q);
+    const clues=[...document.querySelectorAll('.ed-row')].map(r=>{const o={q:r.querySelector('.ed-q').value.trim(),a:r.querySelector('.ed-a').value.trim()};if(r.dataset.img)o.img=r.dataset.img;return o}).filter(c=>c.q);
     if(!clues.length){toast(t('needOne'));return}
     const cat={name:name||t('noName'),clues};
     if(x.k==='b'){edits[cfg.lang][x.i]=cat;store.set(LS_EDITS,edits)}
@@ -731,12 +735,13 @@ $('#setup').addEventListener('click',e=>{
   if(b.dataset.picker!=null){openPicker(+b.dataset.picker);return}
   if(b.id==='btnRandom'){if(!confirm(t('confRandom')))return;cfg.categories=randomCats(cfg.categories.length,cfg.lang);saveCfg();renderSetup();toast(t('tRandom'));return}
   if(b.id==='btnBlank'){if(!confirm(t('confBlank')))return;cfg.categories=cfg.categories.map(blankCat);cfg.final={category:'',q:'',a:''};saveCfg();renderSetup();return}
+  if(b.dataset.rmimg){const [c,r]=b.dataset.rmimg.split(':').map(Number);delete cfg.categories[c].clues[r].img;saveCfg();renderSetup();return}
   if(b.dataset.clear){const i=+b.dataset.clear;if(!confirm(t('confClear')))return;cfg.categories[i]=blankCat();saveCfg();renderSetup();return}
   if(b.dataset.reroll){const i=+b.dataset.reroll,s=cfg.categories[i].src;if(!s)return;
     if(s.mixk){const old=cfg.categories[i].name,keep=old!==mixName(s.lang,s.nk);const c=pickMixKeys(s.lang,s.mixk,s.nk);if(keep)c.name=old;cfg.categories[i]=c;saveCfg();renderSetup();sfx('pop');return}
     if(s.mix){const old=cfg.categories[i].name,keep=old!==mixName(s.lang,s.nk);const c=pickMix(s.lang,s.mix,s.nk);if(keep)c.name=old;cfg.categories[i]=c;saveCfg();renderSetup();sfx('pop');return}const B=bankList(s.lang)[s.i];if(!B)return;cfg.categories[i]=pickCat(B,B.edited?null:{lang:s.lang,i:s.i});saveCfg();renderSetup();sfx('pop');return}
   if(b.dataset.savebank){const c=cfg.categories[+b.dataset.savebank];if(!c.name.trim()&&!c.clues.some(q=>q.q.trim())){toast(t('emptyCat'));return}
-    const cat={name:c.name,clues:c.clues.filter(q=>q.q.trim()).map(q=>({q:q.q,a:q.a}))};
+    const cat={name:c.name,clues:c.clues.filter(q=>q.q.trim()).map(cq)};
     const ex=c.name.trim()?myBank.findIndex(x=>x.name.trim().toLowerCase()===c.name.trim().toLowerCase()):-1;
     if(ex>=0) myBank[ex]=cat; else myBank.unshift(cat);
     store.set(LS_BANK,myBank);toast(ex>=0?t('updMine'):t('savedMine'));renderSetup();return}
@@ -788,10 +793,10 @@ $('#importFile').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);
-    if(Array.isArray(d.myBank)&&d.myBank.length){const names=new Set(myBank.map(b=>b.name));d.myBank.forEach(b=>{if(b&&Array.isArray(b.clues)&&!names.has(b.name))myBank.push({name:String(b.name||''),clues:b.clues.map(c=>({q:String(c.q||''),a:String(c.a||'')}))})});store.set(LS_BANK,myBank)}
+    if(Array.isArray(d.myBank)&&d.myBank.length){const names=new Set(myBank.map(b=>b.name));d.myBank.forEach(b=>{if(b&&Array.isArray(b.clues)&&!names.has(b.name))myBank.push({name:String(b.name||''),clues:b.clues.map(c=>{const o={q:String(c.q||''),a:String(c.a||'')};if(c&&typeof c.img==='string'&&c.img)o.img=c.img;return o})})});store.set(LS_BANK,myBank)}
     if(d.bankEdits&&typeof d.bankEdits==='object'){['es','en'].forEach(l=>{if(d.bankEdits[l])Object.assign(edits[l],d.bankEdits[l])});store.set(LS_EDITS,edits)}
     if(Array.isArray(d.boards)){d.boards.forEach(b=>{if(!b||!b.id||!b.cfg)return;const i=boards.findIndex(x=>x.id===b.id);const o={id:String(b.id),name:String(b.name||b.cfg.title||''),updated:+b.updated||Date.now(),cfg:b.cfg};if(i>=0){if(o.updated>=(boards[i].updated||0))boards[i]=o}else boards.push(o)});boards.sort((a,b)=>b.updated-a.updated);saveBoards()}
-    delete d.myBank;delete d.bankEdits;delete d.boards;if(d.bid&&!boards.some(x=>x.id===d.bid))delete d.bid;cfg=normalize(d);store.set(LS_CFG,cfg);renderSetup();toast(t('fileOk'))}catch(err){toast(t('fileBad'))}};
+    delete d.myBank;delete d.bankEdits;delete d.boards;if(Array.isArray(d.categories)){if(d.bid&&!boards.some(x=>x.id===d.bid))delete d.bid;cfg=normalize(d);store.set(LS_CFG,cfg)}renderSetup();toast(t('fileOk'))}catch(err){toast(t('fileBad'))}};
   r.readAsText(f); e.target.value='';
 });
 
@@ -827,6 +832,7 @@ function startGame(force){
   saveGame(); ac(); showGame(true);
 }
 function showGame(deal){
+  try{game.cfg.categories.forEach(c=>c.clues.forEach(q=>{if(q.img){const im=new Image();im.src=q.img}}))}catch(e){}
   document.body.className='stage';
   showOnly('game');
   applyLang(); window.scrollTo(0,0);
@@ -985,6 +991,11 @@ function closeModal(instant,rect,done){
 function qClass(s){return s.length>160?'xlong':s.length>85?'long':''}
 function cellRect(c,r){const el=document.querySelector(`.cell[data-c="${c}"][data-r="${r}"]`);return el?el.getBoundingClientRect():null}
 
+/* retos: el reloj toma el tiempo que dice el texto («Reto de 1 minuto», «30-second challenge») */
+function clueSecs(c,r,def){if(!def)return def;const q=(game.cfg.categories[c]?.clues[r]?.q)||'';
+  if(!/^(reto|m[íi]mica|dibujo|challenge|charades|pictionary|\d+-(minute|second) challenge)/i.test(q))return def;
+  const m=q.match(/(\d+)[\s-]*(minutos?|minutes?|segundos?|seconds?)/i);if(!m)return def;
+  return /^min/i.test(m[2])?+m[1]*60:+m[1]}
 function openClue(c,r,opt={}){
   const g=game.cfg, cat=g.categories[c], q=cat.clues[r];
   const value=opt.wager!=null?opt.wager:(r+1)*g.step;
@@ -993,7 +1004,8 @@ function openClue(c,r,opt={}){
   const sh=openModal(`
     <div class="sh-top"><span class="cchip">${esc(cat.name||t('qDef'))}</span><span class="sp"></span><button class="tnum" id="tnum" title="${t('pause')}" aria-label="${t('timerL')}"></button><span class="sval">${modalCtx.dd?`<span class="dd">${t('wagerTag')}</span>`:''}${fmt(value)}</span></div>
     <div class="tbar" id="tbar"><i></i></div>
-    <div class="q ${qClass(q.q)}">${esc(q.q)}</div>
+    ${q.img?`<div class="q-media">${imgTag(q,'q-img')}</div>`:''}
+    <div class="q ${q.img?'withimg ':''}${qClass(q.q)}">${esc(q.q)}</div>
     <div class="ans" id="ans" hidden><small>${t('answer')}</small><div>${esc(q.a||t('noAns'))}</div></div>
     ${opt.replay?`<p class="center" style="color:var(--muted);font-weight:600">${t('replay')}</p>`:`
     <div class="judge">${teams.map(i=>`<div class="jt" id="jt${i}" style="--tc:${g.teams[i].color}"><span class="jn">${esc(g.teams[i].name)}</span><button class="jb ok" data-ok="${i}" aria-label="${esc(t('gotIt',g.teams[i].name))}">${ic('check')}</button><button class="jb no" data-no="${i}" aria-label="${esc(t('missed',g.teams[i].name))}">${ic('x')}</button></div>`).join('')}</div>`}
@@ -1004,7 +1016,7 @@ function openClue(c,r,opt={}){
     </div>`,'card-sheet',opt.rect);
   sh.style.setProperty('--cc',catColor(c));
   if(!modalCtx.dd) sfx('open');
-  startTimer(g.timer);
+  startTimer(clueSecs(c,r,g.timer));
 }
 function reveal(){if(!modalCtx||modalCtx.type!=='clue'||modalCtx.revealed)return;const a=$('#ans');if(!a)return;a.hidden=false;modalCtx.revealed=true;const b=$('#btnReveal');if(b)b.hidden=true;sfx('reveal');sync()}
 function floaty(el,text,color){if(RM)return;const f=document.createElement('span');f.className='floaty';f.textContent=text;f.style.color=color;el.appendChild(f);setTimeout(()=>f.remove(),1200)}
@@ -1022,7 +1034,7 @@ function judge(i,ok){
     sfx('wrong'); chip.classList.add('lost','shake'); chip.querySelectorAll('.jb').forEach(b=>b.disabled=true);
     if(pen) floaty(chip,'−'+fmt(x.value),'#ff3b3b');
     if(x.wrong.size>=x.teams.length){if(tm.id){clearInterval(tm.id);tm.id=null}setTimeout(reveal,450);const rs=$('#btnRestart'); if(rs) rs.hidden=true}
-    else startTimer(game.cfg.timer);
+    else startTimer(clueSecs(x.c,x.r,game.cfg.timer));
   }
   if(game.scores[i]!==from) queueScore(i,from);
   saveGame();
@@ -1164,7 +1176,7 @@ $('#modal').addEventListener('click',e=>{
   if(x.type==='clue'){
     if(b.id==='btnReveal') reveal();
     else if(b.id==='btnClose') closeClue();
-    else if(b.id==='btnRestart') startTimer(game.cfg.timer);
+    else if(b.id==='btnRestart') startTimer(clueSecs(modalCtx.c,modalCtx.r,game.cfg.timer));
     else if(b.dataset.ok!==undefined) judge(+b.dataset.ok,true);
     else if(b.dataset.no!==undefined) judge(+b.dataset.no,false);
   }else if(x.type==='dd'){

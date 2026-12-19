@@ -71,7 +71,7 @@ es:{
   shareHint:'Tus preguntas viven en este navegador. Con “Control con cel” no hace falta: el cel le manda tu tablero a la pantalla.',
   confRandom:'¿Reemplazar todas las categorías con unas al azar del banco?',tRandom:'Tablero nuevo listo',
   confBlank:'¿Borrar todas las preguntas del tablero?',confClear:'¿Vaciar esta categoría?',emptyCat:'La categoría está vacía',
-  updMine:'Actualizada en Mis categorías',savedMine:'Guardada en Mis categorías',privBtn:'Privadas',privTitle:'Categorías privadas',privPass:'Contraseña',privOpen:'Abrir',privBad:'Contraseña incorrecta',privOk:'Listo, quedó en Mis categorías',placed:(n,c)=>`“${n}” quedó en la columna ${c}`,
+  updMine:'Actualizada en Mis categorías',savedMine:'Guardada en Mis categorías',privBtn:'Privadas',privHint:'Abrir categorías privadas con contraseña',privTitle:'Categorías privadas',privPass:'Contraseña',privOpen:'Abrir',privBad:'Contraseña incorrecta',privOk:'Listo, quedó en Mis categorías',placed:(n,c)=>`“${n}” quedó en la columna ${c}`,
   confReset:'Esto borra tus preguntas, equipos y ajustes de este navegador (tu banco se conserva). ¿Continuar?',
   fileOk:'Archivo cargado',fileBad:'Ese archivo no es válido',linkOk:'Link copiado. Ábrelo en otra pantalla para cargar este tablero.',copyLink:'Copia este link:',
   confShared:t=>`¿Cargar el tablero compartido “${t}”? Reemplaza el tablero guardado en este navegador.`,sharedOk:'Tablero cargado',sharedBad:'El link del tablero no es válido',
@@ -137,7 +137,7 @@ en:{
   shareHint:'Your questions live in this browser. With “Phone remote” you don’t need this: your phone sends the board to the screen.',
   confRandom:'Replace every category with random ones from the bank?',tRandom:'New board ready',
   confBlank:'Delete every question on the board?',confClear:'Clear this category?',emptyCat:'This category is empty',
-  updMine:'Updated in My categories',savedMine:'Saved to My categories',privBtn:'Private',privTitle:'Private categories',privPass:'Password',privOpen:'Open',privBad:'Wrong password',privOk:'Done, added to My categories',placed:(n,c)=>`“${n}” is now in column ${c}`,
+  updMine:'Updated in My categories',savedMine:'Saved to My categories',privBtn:'Private',privHint:'Open private categories with a password',privTitle:'Private categories',privPass:'Password',privOpen:'Open',privBad:'Wrong password',privOk:'Done, added to My categories',placed:(n,c)=>`“${n}” is now in column ${c}`,
   confReset:'This erases your questions, teams and settings in this browser (your bank is kept). Continue?',
   fileOk:'File loaded',fileBad:'That file isn’t valid',linkOk:'Link copied. Open it on another screen to load this board.',copyLink:'Copy this link:',
   confShared:t=>`Load the shared board “${t}”? It replaces the board saved in this browser.`,sharedOk:'Board loaded',sharedBad:'That board link isn’t valid',
@@ -608,6 +608,7 @@ function tplBanco(){
   </div>
   <p class="hint" style="margin:-4px 0 6px">${t('bankHint')}</p>
   <div class="sec">${t('grpMine')}</div>
+  <div style="margin:0 0 12px"><button class="btn sm" data-priv="1">${ic('lock')} ${t('privHint')}</button></div>
   ${myBank.length?`<div class="bank-grid">${myBank.map((b,i)=>bankCard(b,'m:'+i,true,i)).join('')}</div>`:`<div class="empty">${t('mineEmpty')}</div>`}
   <div class="sec">${t('grpBank')}</div>
   <div class="bank-grid">${bankList().map((b,i)=>bankCard(b,'b:'+i,false,i)).join('')}</div>`;
@@ -779,7 +780,7 @@ $('#setup').addEventListener('click',e=>{
   if(b.dataset.gdup){const o=boards.find(x=>x.id===b.dataset.gdup);if(!o||!o.cfg)return;if(o.id===cfg.bid)syncBoard();const name=t('gCopy',o.name).slice(0,40);const c=clone(o.cfg);c.title=name;boards.unshift({id:newId(),name,updated:Date.now(),cfg:c});saveBoards();renderSetup();toast(t('gSaved',name));return}
   if(b.dataset.gdel){const o=boards.find(x=>x.id===b.dataset.gdel);if(!o||!confirm(t('gDel',o.name)))return;boards=boards.filter(x=>x!==o);saveBoards();if(cfg.bid===o.id){delete cfg.bid;store.set(LS_CFG,cfg)}renderSetup();toast(t('gDeleted'));return}
   if(b.id==='btnNewCat'){openBankEditor(null);return}
-  if(b.id==='btnPriv'){openPriv();return}
+  if(b.id==='btnPriv'||b.dataset.priv){openPriv();return}
   if(b.dataset.tcolor!==undefined){const i=+b.dataset.tcolor;cfg.teams[i].color=b.dataset.col;saveCfg();const row=b.closest('.tm');row.style.setProperty('--tc',b.dataset.col);row.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));return}
   if(b.id==='btnExport'){const blob=new Blob([JSON.stringify({...cfg,myBank,bankEdits:edits,boards},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(cfg.title||'trivia').replace(/[^\w\-áéíóúñ ]/gi,'').trim().replace(/\s+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
   if(b.id==='btnImport'){$('#importFile').click();return}

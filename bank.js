@@ -2197,6 +2197,28 @@ es: [
   ["Reto de 30 segundos: di por su nombre a todas las personas de la sala.", "Gana si no se le olvida nadie."],
   ["Reto de 1 minuto: cuenta la anécdota más chistosa que sepas de esta familia.", "Gana si más de la mitad de la sala levanta la mano."]
  ]},
+ {name:"Canciones con la palabra", clues:[
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «amor».", "Por ejemplo: «Amor eterno» (Juan Gabriel), «Amor prohibido» (Selena). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «corazón».", "Por ejemplo: «Corazón espinado» (Santana y Maná), «Corazón partío» (Alejandro Sanz). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «noche».", "Por ejemplo: «Noche de paz», «Esta noche es Nochebuena». Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «vida».", "Por ejemplo: «La vida es un carnaval» (Celia Cruz), «Vivir mi vida» (Marc Anthony). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «Navidad».", "Por ejemplo: «Feliz Navidad» (José Feliciano), «Blanca Navidad». Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «bailar».", "Por ejemplo: «La bamba» («para bailar la bamba»), «Bailando» (Enrique Iglesias). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «loca».", "Por ejemplo: «Livin' la vida loca» (Ricky Martin), «Loca» (Shakira). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «azul».", "Por ejemplo: «Azul» (Cristian Castro). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «ojos».", "Por ejemplo: «Ojos así» (Shakira). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «café».", "Por ejemplo: «Ojalá que llueva café» (Juan Luis Guerra). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «paloma».", "Por ejemplo: «Cucurrucucú paloma», «La paloma». Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 30 segundos: canta al menos una línea de una canción que tenga la palabra «flor».", "Por ejemplo: «Un beso y una flor» (Nino Bravo), «La flor de la canela». Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 45 segundos: canta al menos una línea de una canción que tenga la palabra «reloj».", "Por ejemplo: «El reloj» (Luis Miguel, de Roberto Cantoral). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 45 segundos: canta al menos una línea de una canción que tenga la palabra «tren».", "Por ejemplo: «Te vi en un tren» (Enanitos Verdes). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 45 segundos: canta al menos una línea de una canción que tenga la palabra «ventana».", "Por ejemplo: «Detrás de mi ventana» (Yuri). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 45 segundos: canta al menos una línea de una canción que tenga la palabra «camisa».", "Por ejemplo: «La camisa negra» (Juanes). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 1 minuto: canta al menos una línea de una canción que tenga la palabra «bicicleta».", "Por ejemplo: «La bicicleta» (Carlos Vives y Shakira). Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 1 minuto: canta al menos una línea de una canción que tenga la palabra «cucaracha».", "Por ejemplo: «La cucaracha». Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 1 minuto: canta al menos una línea de una canción que tenga la palabra «elefante».", "Por ejemplo: «Un elefante se columpiaba». Vale cualquier canción que la tenga; la sala decide."],
+  ["Reto de 1 minuto: canta al menos una línea de una canción que tenga la palabra «gasolina».", "Por ejemplo: «Gasolina» (Daddy Yankee). Vale cualquier canción que la tenga; la sala decide."]
+ ]},
 ],
 en: [
  {name:"Geography", clues:[
@@ -4386,6 +4408,28 @@ en: [
   ["Challenge: name the parents of the grandparents of the house.", "Wins if they get 3 of 4."],
   ["30-second challenge: name everyone in the room.", "Wins if nobody is forgotten."],
   ["1-minute challenge: tell the funniest story you know about this family.", "Wins if more than half the room raises their hand."]
+ ]},
+ {name:"Songs with the Word", clues:[
+  ["30-second challenge: sing at least one line of a song that has the word \"love\" in it.", "For example: \"All You Need Is Love\" (The Beatles), \"Crazy in Love\" (Beyoncé). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"heart\" in it.", "For example: \"Total Eclipse of the Heart\" (Bonnie Tyler), \"Achy Breaky Heart\" (Billy Ray Cyrus). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"night\" in it.", "For example: \"Silent Night\", \"Tonight's Gonna Be a Good Night\" (\"I Gotta Feeling\", Black Eyed Peas). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"Christmas\" in it.", "For example: \"All I Want for Christmas Is You\" (Mariah Carey), \"Last Christmas\" (Wham!). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"dance\" in it.", "For example: \"Dancing Queen\" (ABBA), \"Just Dance\" (Lady Gaga). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"sun\" in it.", "For example: \"Here Comes the Sun\" (The Beatles), \"House of the Rising Sun\" (The Animals). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"baby\" in it.", "For example: \"Baby\" (Justin Bieber), \"...Baby One More Time\" (Britney Spears). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"blue\" in it.", "For example: \"Blue (Da Ba Dee)\" (Eiffel 65), \"Blue Suede Shoes\" (Elvis Presley). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"rain\" in it.", "For example: \"Singin' in the Rain\", \"Purple Rain\" (Prince). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"eyes\" in it.", "For example: \"Bette Davis Eyes\" (Kim Carnes), \"Lyin' Eyes\" (Eagles). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"road\" in it.", "For example: \"Take Me Home, Country Roads\" (John Denver), \"Old Town Road\" (Lil Nas X). Any song with the word counts; the room decides."],
+  ["30-second challenge: sing at least one line of a song that has the word \"star\" in it.", "For example: \"Twinkle, Twinkle, Little Star\", \"All Star\" (Smash Mouth). Any song with the word counts; the room decides."],
+  ["45-second challenge: sing at least one line of a song that has the word \"clock\" in it.", "For example: \"Rock Around the Clock\" (Bill Haley & His Comets). Any song with the word counts; the room decides."],
+  ["45-second challenge: sing at least one line of a song that has the word \"train\" in it.", "For example: \"Crazy Train\" (Ozzy Osbourne), \"Love Train\" (The O'Jays). Any song with the word counts; the room decides."],
+  ["45-second challenge: sing at least one line of a song that has the word \"umbrella\" in it.", "For example: \"Umbrella\" (Rihanna). Any song with the word counts; the room decides."],
+  ["45-second challenge: sing at least one line of a song that has the word \"yellow\" in it.", "For example: \"Yellow Submarine\" (The Beatles), \"Yellow\" (Coldplay). Any song with the word counts; the room decides."],
+  ["1-minute challenge: sing at least one line of a song that has the word \"bicycle\" in it.", "For example: \"Bicycle Race\" (Queen). Any song with the word counts; the room decides."],
+  ["1-minute challenge: sing at least one line of a song that has the word \"taxi\" in it.", "For example: \"Big Yellow Taxi\" (Joni Mitchell). Any song with the word counts; the room decides."],
+  ["1-minute challenge: sing at least one line of a song that has the word \"spider\" in it.", "For example: \"The Itsy Bitsy Spider\", \"Spider-Man\" theme. Any song with the word counts; the room decides."],
+  ["1-minute challenge: sing at least one line of a song that has the word \"banana\" in it.", "For example: \"Day-O (The Banana Boat Song)\" (Harry Belafonte). Any song with the word counts; the room decides."]
  ]},
 ]
 };
